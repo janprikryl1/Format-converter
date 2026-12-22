@@ -1,0 +1,267 @@
+/*
+ * Vzhled vychází z návrhových systémů obou platforem:
+ * Windows 11 (Fluent) a macOS (Aqua). Barvy, odstupy i velikosti
+ * ovládacích prvků se mění podle atributu data-os na <html>.
+ */
+
+:root {
+    color-scheme: light dark;
+
+    --font-ui: system-ui, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
+    --font-size: 13px;
+    --font-size-sm: 12px;
+    --font-size-xs: 11px;
+
+    --radius-control: 4px;
+    --radius-surface: 7px;
+    --radius-pill: 999px;
+
+    --control-height: 30px;
+    --control-height-sm: 24px;
+    --row-height: 34px;
+
+    --sidebar-width: 286px;
+    --toolbar-height: 46px;
+    --statusbar-height: 42px;
+
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+
+    --transition: 110ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* ---------- Windows 11 / Fluent ---------- */
+
+html[data-os="windows"] {
+    --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    --radius-control: 4px;
+    --radius-surface: 8px;
+}
+
+html[data-os="windows"] {
+    --window: #f3f3f3;
+    --sidebar: #eeeeee;
+    --surface: #fbfbfb;
+    --surface-raised: #ffffff;
+    --surface-hover: rgba(0, 0, 0, 0.037);
+    --surface-active: rgba(0, 0, 0, 0.06);
+
+    --border: #e3e3e3;
+    --border-strong: #cfcfcf;
+    --border-control: #d6d6d6;
+    --border-control-bottom: #868686;
+
+    --text: #1a1a1a;
+    --text-secondary: #5f5f5f;
+    --text-disabled: #a1a1a1;
+
+    --accent: #005fb8;
+    --accent-hover: #0067c0;
+    --accent-pressed: #005092;
+    --accent-text: #ffffff;
+    --accent-soft: #eff6fc;
+
+    --selection: #cfe6fa;
+    --selection-text: #1a1a1a;
+
+    --success: #0f7b0f;
+    --warning: #9d5d00;
+    --danger: #c42b1c;
+
+    --shadow-dialog: 0 32px 64px rgba(0, 0, 0, 0.19), 0 2px 21px rgba(0, 0, 0, 0.11);
+    --shadow-control: 0 1px 0 rgba(0, 0, 0, 0.06);
+}
+
+html[data-os="windows"][data-theme="dark"] {
+    --window: #202020;
+    --sidebar: #1c1c1c;
+    --surface: #272727;
+    --surface-raised: #2d2d2d;
+    --surface-hover: rgba(255, 255, 255, 0.06);
+    --surface-active: rgba(255, 255, 255, 0.09);
+
+    --border: #303030;
+    --border-strong: #3d3d3d;
+    --border-control: #3a3a3a;
+    --border-control-bottom: #1d1d1d;
+
+    --text: #ffffff;
+    --text-secondary: #c9c9c9;
+    --text-disabled: #767676;
+
+    --accent: #60cdff;
+    --accent-hover: #77d6ff;
+    --accent-pressed: #4cb8e8;
+    --accent-text: #00202e;
+    --accent-soft: #15344a;
+
+    --selection: #2b4a63;
+    --selection-text: #ffffff;
+
+    --success: #6ccb5f;
+    --warning: #fce100;
+    --danger: #ff99a4;
+
+    --shadow-dialog: 0 32px 64px rgba(0, 0, 0, 0.56), 0 2px 21px rgba(0, 0, 0, 0.4);
+    --shadow-control: none;
+}
+
+/* ---------- macOS ---------- */
+
+html[data-os="macos"] {
+    --font-ui: -apple-system, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+    --font-display: -apple-system, "SF Pro Display", "Helvetica Neue", system-ui, sans-serif;
+    --radius-control: 6px;
+    --radius-surface: 10px;
+    --control-height: 24px;
+    --control-height-sm: 20px;
+    --row-height: 30px;
+    --toolbar-height: 44px;
+    --statusbar-height: 38px;
+    --font-size: 13px;
+}
+
+html[data-os="macos"] {
+    --window: #ececec;
+    --sidebar: #f2f2f2;
+    --surface: #ffffff;
+    --surface-raised: #ffffff;
+    --surface-hover: rgba(0, 0, 0, 0.04);
+    --surface-active: rgba(0, 0, 0, 0.07);
+
+    --border: #dcdcdc;
+    --border-strong: #c9c9c9;
+    --border-control: #c2c2c2;
+    --border-control-bottom: #b4b4b4;
+
+    --text: #1d1d1f;
+    --text-secondary: #6e6e73;
+    --text-disabled: #aeaeb2;
+
+    --accent: #0a64dc;
+    --accent-hover: #1e72e4;
+    --accent-pressed: #0a53b5;
+    --accent-text: #ffffff;
+    --accent-soft: #e8f0fd;
+
+    --selection: #0a64dc;
+    --selection-text: #ffffff;
+
+    --success: #1d7f32;
+    --warning: #9a6300;
+    --danger: #c9342b;
+
+    --shadow-dialog: 0 24px 60px rgba(0, 0, 0, 0.3), 0 0 0 0.5px rgba(0, 0, 0, 0.16);
+    --shadow-control: 0 0.5px 1px rgba(0, 0, 0, 0.1);
+}
+
+html[data-os="macos"][data-theme="dark"] {
+    --window: #1e1e1e;
+    --sidebar: #252525;
+    --surface: #2b2b2b;
+    --surface-raised: #323232;
+    --surface-hover: rgba(255, 255, 255, 0.055);
+    --surface-active: rgba(255, 255, 255, 0.085);
+
+    --border: #3a3a3a;
+    --border-strong: #484848;
+    --border-control: #4a4a4a;
+    --border-control-bottom: #121212;
+
+    --text: #f5f5f7;
+    --text-secondary: #a1a1a6;
+    --text-disabled: #6a6a6e;
+
+    --accent: #0a84ff;
+    --accent-hover: #2b93ff;
+    --accent-pressed: #0a6fd8;
+    --accent-text: #ffffff;
+    --accent-soft: #17334f;
+
+    --selection: #0a84ff;
+    --selection-text: #ffffff;
+
+    --success: #4cc764;
+    --warning: #ffd426;
+    --danger: #ff6961;
+
+    --shadow-dialog: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 0 0.5px rgba(255, 255, 255, 0.1);
+    --shadow-control: none;
+}
+
+/* ---------- Linux (GNOME Adwaita) ---------- */
+
+html[data-os="linux"] {
+    --font-ui: "Inter", "Cantarell", "Ubuntu", system-ui, sans-serif;
+    --font-display: var(--font-ui);
+    --radius-control: 6px;
+    --radius-surface: 10px;
+
+    --window: #f6f5f4;
+    --sidebar: #ebebeb;
+    --surface: #ffffff;
+    --surface-raised: #ffffff;
+    --surface-hover: rgba(0, 0, 0, 0.04);
+    --surface-active: rgba(0, 0, 0, 0.08);
+
+    --border: #dcdcd8;
+    --border-strong: #c7c7c2;
+    --border-control: #cdc7c2;
+    --border-control-bottom: #b6b2ad;
+
+    --text: #2e3436;
+    --text-secondary: #5e5c64;
+    --text-disabled: #9a9996;
+
+    --accent: #3584e4;
+    --accent-hover: #4a90e6;
+    --accent-pressed: #1c71d8;
+    --accent-text: #ffffff;
+    --accent-soft: #e4effc;
+
+    --selection: #3584e4;
+    --selection-text: #ffffff;
+
+    --success: #26a269;
+    --warning: #c64600;
+    --danger: #c01c28;
+
+    --shadow-dialog: 0 18px 44px rgba(0, 0, 0, 0.26);
+    --shadow-control: none;
+}
+
+html[data-os="linux"][data-theme="dark"] {
+    --window: #242424;
+    --sidebar: #1e1e1e;
+    --surface: #303030;
+    --surface-raised: #363636;
+    --surface-hover: rgba(255, 255, 255, 0.06);
+    --surface-active: rgba(255, 255, 255, 0.1);
+
+    --border: #3a3a3a;
+    --border-strong: #484848;
+    --border-control: #4b4b4b;
+    --border-control-bottom: #1a1a1a;
+
+    --text: #ffffff;
+    --text-secondary: #bdbdbd;
+    --text-disabled: #777777;
+
+    --accent: #3584e4;
+    --accent-hover: #4a90e6;
+    --accent-pressed: #1c71d8;
+    --accent-text: #ffffff;
+    --accent-soft: #1f3650;
+
+    --selection: #3584e4;
+    --selection-text: #ffffff;
+
+    --success: #57e389;
+    --warning: #ffbe6f;
+    --danger: #ff7b63;
+}

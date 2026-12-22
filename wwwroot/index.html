@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="cs" data-os="windows">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Obrana do hloubky: rozhraní nesmí načíst cizí skript ani nic odesílat ven. -->
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; font-src 'self' file: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <title>AnyFormat</title>
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/controls.css">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="toolbar">
+    <div class="toolbar__title">AnyFormat <span id="app-version"></span></div>
+
+    <button class="button" data-command="add-files" accesskey="o">
+        <svg class="icon" viewBox="0 0 16 16"><path d="M8 3.5v9M3.5 8h9"/></svg>
+        Přidat soubory
+    </button>
+    <button class="button" data-command="add-folder">
+        <svg class="icon" viewBox="0 0 16 16"><path d="M1.75 4.25h4l1.5 2h7v6.5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/><path d="M1.75 6.25v-2.5"/></svg>
+        Přidat složku
+    </button>
+
+    <div class="toolbar__separator"></div>
+
+    <button class="button button--quiet" data-command="edit-tags" disabled>
+        <svg class="icon" viewBox="0 0 16 16"><path d="M2.5 6.5v-4h4L13.5 9.5l-4 4z"/><circle cx="5" cy="5" r="0.9"/></svg>
+        Tagy
+    </button>
+    <button class="button button--quiet" data-command="remove-selected" disabled>
+        <svg class="icon" viewBox="0 0 16 16"><path d="M3 5.5h10M6.5 5.5v-2h3v2M4.5 5.5l.6 8h5.8l.6-8"/></svg>
+        Odebrat
+    </button>
+    <button class="button button--quiet" data-command="clear-finished">
+        <svg class="icon" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7.5"/></svg>
+        Vyčistit hotové
+    </button>
+
+    <div class="toolbar__spacer"></div>
+
+    <button class="engine" id="engine" data-state="checking" title="Stav enginu FFmpeg">
+        <span class="engine__dot"></span>
+        <span id="engine-label">Zjišťuji engine…</span>
+    </button>
+
+    <button class="button button--quiet button--icon" data-command="toggle-theme" title="Světlý / tmavý režim">
+        <svg class="icon" viewBox="0 0 16 16" id="theme-icon"><circle cx="8" cy="8" r="3.25"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/></svg>
+    </button>
+</header>
+
+<div class="workspace">
+    <aside class="inspector">
+
+        <details class="group" open>
+            <summary>
+                <svg class="icon" viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+                Cílový formát
+            </summary>
+            <div class="group__body">
+                <div class="segmented" role="tablist" id="category-tabs">
+                    <button class="segmented__item" role="tab" data-category="video" aria-selected="true">Video</button>
+                    <button class="segmented__item" role="tab" data-category="audio" aria-selected="false">Zvuk</button>
+                    <button class="segmented__item" role="tab" data-category="image" aria-selected="false">Obrázky</button>
+                </div>
+
+                <div class="formats" role="listbox" id="formats"></div>
+
+                <label class="checkbox">
+                    <input type="checkbox" id="apply-to-queue" checked>
+                    Použít u všech souborů ve frontě
+                </label>
+            </div>
+        </details>
+
+        <details class="group" open>
+            <summary>
+                <svg class="icon" viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+                Kvalita
+            </summary>
+            <div class="group__body">
+                <div class="field field--row" data-section="video">
+                    <label for="quality-preset">Kvalita obrazu</label>
+                    <select class="select" id="quality-preset">
+                        <option value="high">Vysoká</option>
+                        <option value="medium" selected>Vyvážená</option>
+                        <option value="low">Malá velikost</option>
+                    </select>
+                </div>
+
+                <div class="field field--row" data-section="video">
+                    <label for="resolution">Rozlišení</label>
+                    <select class="select" id="resolution">
+                        <option value="original" selected>Původní</option>
+                        <option value="1080p">1080p</option>
+                        <option value="720p">720p</option>
+                        <option value="480p">480p</option>
+                    </select>
+                </div>
+
+                <div class="field field--row" data-section="video">
+                    <label for="video-audio-bitrate">Zvuk ve videu</label>
+                    <select class="select" id="video-audio-bitrate">
+                        <option value="320k">320 kb/s</option>
+                        <option value="256k">256 kb/s</option>
+                        <option value="192k" selected>192 kb/s</option>
+                        <option value="128k">128 kb/s</option>
+                    </select>
+                </div>
+
+                <div class="field field--row" data-section="audio-lossy">
+                    <label for="audio-mode">Režim</label>
+                    <select class="select" id="audio-mode">
+                        <option value="vbr" selected>VBR – proměnný tok</option>
+                        <option value="cbr">CBR – konstantní tok</option>
+                    </select>
+                </div>
+
+                <div class="field field--row" data-section="audio-vbr">
+                    <label for="vbr-quality">Kvalita VBR</label>
+                    <select class="select" id="vbr-quality">
+                        <option value="0">V0 – nejvyšší</option>
+                        <option value="2" selected>V2 – výborná</option>
+                        <option value="4">V4 – dobrá</option>
+                        <option value="6">V6 – úsporná</option>
+                        <option value="8">V8 – nejmenší</option>
+                    </select>
+                </div>
+
+                <div class="field field--row" data-section="audio-cbr">
+                    <label for="audio-bitrate">Datový tok</label>
+                    <select class="select" id="audio-bitrate">
+                        <option value="320k" selected>320 kb/s</option>
+                        <option value="256k">256 kb/s</option>
+                        <option value="192k">192 kb/s</option>
+                        <option value="128k">128 kb/s</option>
+                        <option value="96k">96 kb/s</option>
+                    </select>
+                </div>
+
+                <div class="field field--row" data-section="audio-flac">
+                    <label for="flac-compression">Komprese FLAC</label>
+                    <select class="select" id="flac-compression">
+                        <option value="0">0 – nejrychlejší</option>
+                        <option value="5" selected>5 – výchozí</option>
+                        <option value="8">8 – nejmenší</option>
+                    </select>
+                </div>
+
+                <div class="field field--row" data-section="image">
+                    <label for="image-quality">Kvalita obrázku</label>
+                    <select class="select" id="image-quality">
+                        <option value="100">100 %</option>
+                        <option value="90" selected>90 %</option>
+                        <option value="80">80 %</option>
+                        <option value="65">65 %</option>
+                    </select>
+                </div>
+            </div>
+        </details>
+
+        <details class="group" data-section="audio">
+            <summary>
+                <svg class="icon" viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+                Zpracování zvuku
+            </summary>
+            <div class="group__body">
+                <label class="checkbox">
+                    <input type="checkbox" id="normalize-loudness">
+                    Vyrovnat hlasitost (EBU R128)
+                </label>
+
+                <div class="field field--row" data-section="loudness">
+                    <label for="target-loudness">Cílová hlasitost</label>
+                    <select class="select" id="target-loudness">
+                        <option value="-14">−14 LUFS</option>
+                        <option value="-16" selected>−16 LUFS</option>
+                        <option value="-18">−18 LUFS</option>
+                        <option value="-23">−23 LUFS</option>
+                    </select>
+                </div>
+
+                <div class="field field--row">
+                    <label for="sample-rate">Vzorkování</label>
+                    <select class="select" id="sample-rate">
+                        <option value="0" selected>Původní</option>
+                        <option value="96000">96 kHz</option>
+                        <option value="48000">48 kHz</option>
+                        <option value="44100">44,1 kHz</option>
+                        <option value="22050">22,05 kHz</option>
+                    </select>
+                </div>
+
+                <div class="field field--row" data-section="bitdepth">
+                    <label for="bit-depth">Bitová hloubka</label>
+                    <select class="select" id="bit-depth">
+                        <option value="0" selected>Původní</option>
+                        <option value="16">16 bitů</option>
+                        <option value="24">24 bitů</option>
+                    </select>
+                </div>
+
+                <div class="field field--row">
+                    <label for="channels">Kanály</label>
+                    <select class="select" id="channels">
+                        <option value="0" selected>Původní</option>
+                        <option value="2">Stereo</option>
+                        <option value="1">Mono</option>
+                    </select>
+                </div>
+
+                <label class="checkbox">
+                    <input type="checkbox" id="keep-metadata" checked>
+                    Přenést tagy skladeb
+                </label>
+                <label class="checkbox">
+                    <input type="checkbox" id="keep-cover" checked>
+                    Přenést obal albumu
+                </label>
+            </div>
+        </details>
+
+        <details class="group" open>
+            <summary>
+                <svg class="icon" viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+                Výstup
+            </summary>
+            <div class="group__body">
+                <label class="checkbox">
+                    <input type="checkbox" id="same-folder" checked>
+                    Ukládat vedle zdroje
+                </label>
+
+                <div class="path-display" data-section="output-folder">
+                    <span class="path-display__value" id="output-folder">Nevybráno</span>
+                    <button class="button" data-command="pick-output">Vybrat…</button>
+                </div>
+
+                <div class="field">
+                    <label for="naming-scheme">Pojmenování souborů</label>
+                    <select class="select" id="naming-scheme">
+                        <option value="" selected>Původní název souboru</option>
+                        <option value="[artist] - [title]">[artist] - [title]</option>
+                        <option value="[track] [title]">[track] [title]</option>
+                        <option value="[artist]/[album]/[track] [title]">[artist] / [album] / [track] [title]</option>
+                        <option value="[albumartist]/[year] [album]/[track] [title]">[albumartist] / [year] [album] / [track] [title]</option>
+                        <option value="custom">Vlastní schéma…</option>
+                    </select>
+                    <input class="input input--mono" id="naming-custom" data-section="naming-custom"
+                           placeholder="[artist]/[album]/[track] [title]" spellcheck="false">
+                    <span class="field__hint" id="naming-hint"></span>
+                </div>
+
+                <label class="checkbox">
+                    <input type="checkbox" id="overwrite">
+                    Přepsat existující soubory
+                </label>
+            </div>
+        </details>
+
+        <details class="group">
+            <summary>
+                <svg class="icon" viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+                Výkon
+            </summary>
+            <div class="group__body">
+                <div class="field field--row">
+                    <label for="parallelism">Souběžně</label>
+                    <select class="select" id="parallelism">
+                        <option value="0" selected>Automaticky</option>
+                        <option value="1">1 soubor</option>
+                        <option value="2">2 soubory</option>
+                        <option value="4">4 soubory</option>
+                        <option value="6">6 souborů</option>
+                        <option value="8">8 souborů</option>
+                    </select>
+                </div>
+                <span class="field__hint">
+                    Více souborů současně využije všechna jádra procesoru a zkrátí čas celé dávky.
+                </span>
+            </div>
+        </details>
+
+    </aside>
+
+    <section class="queue" id="queue">
+        <div class="queue__columns">
+            <div>Název</div>
+            <div>Vlastnosti</div>
+            <div class="cell--numeric">Délka</div>
+            <div class="cell--numeric">Velikost</div>
+            <div>Cíl</div>
+            <div>Stav</div>
+            <div></div>
+        </div>
+
+        <div class="queue__body" id="queue-body">
+            <div id="rows"></div>
+
+            <div class="empty" id="empty">
+                <svg class="icon" viewBox="0 0 24 24">
+                    <path d="M4 15.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3.5"/>
+                    <path d="M12 3v11M8 7l4-4 4 4"/>
+                </svg>
+                <h2>Fronta je prázdná</h2>
+                <p>
+                    Přetáhněte sem soubory nebo celé složky.
+                    Klávesou <kbd>Ctrl</kbd>+<kbd>O</kbd> přidáte soubory, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> složku.
+                </p>
+                <button class="button" data-command="add-files">Přidat soubory…</button>
+            </div>
+        </div>
+    </section>
+</div>
+
+<footer class="statusbar">
+    <span class="statusbar__text" id="status-text">Připraveno</span>
+    <div class="statusbar__progress progress" id="status-progress" hidden>
+        <div class="progress__value" style="width: 0"></div>
+    </div>
+    <div class="statusbar__actions">
+        <button class="button" data-command="cancel" hidden>Zastavit</button>
+        <button class="button button--accent" data-command="convert" disabled>Převést</button>
+    </div>
+</footer>
+
+<dialog id="dialog-tags">
+    <form method="dialog">
+        <div class="dialog__header">
+            Tagy skladby
+            <button class="button button--quiet button--icon" value="cancel" title="Zavřít">
+                <svg class="icon" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+            </button>
+        </div>
+        <div class="dialog__body">
+            <p class="dialog__note" id="tags-note"></p>
+            <div class="dialog__grid">
+                <label for="tag-title">Název</label>
+                <input class="input" id="tag-title">
+                <label for="tag-artist">Interpret</label>
+                <input class="input" id="tag-artist">
+                <label for="tag-albumartist">Interpret albumu</label>
+                <input class="input" id="tag-albumartist">
+                <label for="tag-album">Album</label>
+                <input class="input" id="tag-album">
+                <label for="tag-track">Skladba</label>
+                <input class="input" id="tag-track">
+                <label for="tag-disc">Disk</label>
+                <input class="input" id="tag-disc">
+                <label for="tag-year">Rok</label>
+                <input class="input" id="tag-year">
+                <label for="tag-genre">Žánr</label>
+                <input class="input" id="tag-genre">
+                <label for="tag-composer">Skladatel</label>
+                <input class="input" id="tag-composer">
+                <label for="tag-comment">Komentář</label>
+                <input class="input" id="tag-comment">
+            </div>
+        </div>
+        <div class="dialog__footer">
+            <button class="button" value="cancel">Zrušit</button>
+            <button class="button button--accent" value="save" id="tags-save">Použít</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="dialog-engine">
+    <form method="dialog">
+        <div class="dialog__header">
+            Engine FFmpeg
+            <button class="button button--quiet button--icon" value="cancel" title="Zavřít">
+                <svg class="icon" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+            </button>
+        </div>
+        <div class="dialog__body">
+            <dl style="margin: 0">
+                <div class="info-row"><dt>Stav</dt><dd id="engine-state">—</dd></div>
+                <div class="info-row"><dt>Verze</dt><dd id="engine-version">—</dd></div>
+                <div class="info-row"><dt>Zdroj</dt><dd id="engine-source">—</dd></div>
+                <div class="info-row"><dt>Umístění</dt><dd id="engine-path" class="selectable">—</dd></div>
+            </dl>
+            <p class="dialog__note">
+                Chybí-li engine v systému, aplikace si jej sama stáhne do podsložky <code>tools</code>.
+                Můžete také zadat cestu k vlastní binárce.
+            </p>
+            <div style="display: flex; gap: 8px">
+                <button class="button" value="pick">Vybrat binárku…</button>
+                <button class="button" value="download">Stáhnout znovu</button>
+            </div>
+        </div>
+        <div class="dialog__footer">
+            <button class="button button--accent" value="close">Zavřít</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="dialog-details">
+    <form method="dialog">
+        <div class="dialog__header">
+            Vlastnosti souboru
+            <button class="button button--quiet button--icon" value="cancel" title="Zavřít">
+                <svg class="icon" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+            </button>
+        </div>
+        <div class="dialog__body">
+            <dl style="margin: 0" id="details-list"></dl>
+        </div>
+        <div class="dialog__footer">
+            <button class="button button--accent" value="close">Zavřít</button>
+        </div>
+    </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/ipc.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/queue.js"></script>
+<script src="js/inspector.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
