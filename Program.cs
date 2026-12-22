@@ -14,7 +14,6 @@ public static class Program
             .SetSize(1180, 760)
             .SetMinSize(960, 620)
             .Center()
-            // Bez nabídky prohlížeče působí okno jako běžná aplikace, ne jako web.
             .SetContextMenuEnabled(false)
             .SetDevToolsEnabled(IsDebugBuild);
 
@@ -32,7 +31,6 @@ public static class Program
         false;
 #endif
 
-    /// <summary>Najde index.html – vedle binárky po publikaci, nebo v projektu při vývoji.</summary>
     private static string ResolveUserInterface()
     {
         var candidates = new[]

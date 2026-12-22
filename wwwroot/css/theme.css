@@ -1,9 +1,3 @@
-/*
- * Vzhled vychází z návrhových systémů obou platforem:
- * Windows 11 (Fluent) a macOS (Aqua). Barvy, odstupy i velikosti
- * ovládacích prvků se mění podle atributu data-os na <html>.
- */
-
 :root {
     color-scheme: light dark;
 

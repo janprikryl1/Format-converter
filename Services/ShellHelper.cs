@@ -2,7 +2,6 @@ using System.Diagnostics;
 
 namespace AnyFormat.Services;
 
-/// <summary>Otevírání souborů a složek v nativním prostředí systému.</summary>
 public static class ShellHelper
 {
     public static void OpenFile(string path)
@@ -29,7 +28,6 @@ public static class ShellHelper
         {
             if (isFile)
             {
-                // Explorer vyžaduje tento tvar, aby soubor ve složce rovnou označil.
                 Launch(new ProcessStartInfo
                 {
                     FileName = "explorer.exe",

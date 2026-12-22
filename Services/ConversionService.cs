@@ -12,10 +12,8 @@ public sealed class ConversionResult
     public TimeSpan Elapsed { get; init; }
 }
 
-/// <summary>Převod jednoho souboru: příprava argumentů, spuštění FFmpeg a čtení průběhu.</summary>
 public sealed class ConversionService
 {
-    // Hodiny mohou mít i víc než dvě číslice, proto \d+.
     private static readonly Regex DurationPattern =
         new(@"Duration:\s*(\d+):(\d{2}):(\d{2})\.(\d{1,3})", RegexOptions.Compiled);
 
@@ -67,7 +65,6 @@ public sealed class ConversionService
                 targetFormat,
                 sourceKind,
                 info,
-                // Původní tagy není třeba vypisovat ručně, ty FFmpeg přenese sám.
                 job.Tags,
                 settings);
 
@@ -80,7 +77,6 @@ public sealed class ConversionService
         }
         catch
         {
-            // Výstup nevznikl (chyba, zrušení, nespustitelný FFmpeg) – název je opět volný.
             reservations.Release(outputPath);
             throw;
         }
@@ -116,7 +112,6 @@ public sealed class ConversionService
         var speed = string.Empty;
         var lastReport = DateTime.MinValue;
 
-        // Průběh chodí na standardní výstup díky volbě -progress pipe:1.
         process.OutputDataReceived += (_, e) =>
         {
             if (string.IsNullOrEmpty(e.Data)) return;
@@ -149,7 +144,6 @@ public sealed class ConversionService
                     progress.Report(new ConversionProgress
                     {
                         FileId = job.Id,
-                        // Bez známé délky (typicky obrázky) hlásíme neurčitý průběh.
                         Progress = totalSeconds > 0
                             ? Math.Clamp(elapsed.TotalSeconds / totalSeconds * 100, 0, 99)
                             : -1,
@@ -178,7 +172,6 @@ public sealed class ConversionService
                 }
             }
 
-            // Pro hlášení chyby je užitečných posledních několik řádků, ne jen ten poslední.
             lock (errorTail)
             {
                 errorTail.Enqueue(e.Data);
@@ -229,11 +222,9 @@ public sealed class ConversionService
         }
         catch
         {
-            // Proces už skončil sám.
         }
     }
 
-    /// <summary>Po přerušení nebo chybě zůstává na disku nedokončený soubor – ten je třeba smazat.</summary>
     private static void DeletePartialOutput(string outputPath)
     {
         try
@@ -242,7 +233,6 @@ public sealed class ConversionService
         }
         catch
         {
-            // Soubor může držet antivirus nebo přehrávač; necháme ho být.
         }
     }
 

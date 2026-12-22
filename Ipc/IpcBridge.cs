@@ -6,10 +6,6 @@ using Photino.NET;
 
 namespace AnyFormat.Ipc;
 
-/// <summary>
-/// Jediná cesta mezi C# a webovým UI. Jmenné konvence řeší serializátor
-/// (C# PascalCase ↔ JavaScript camelCase), takže se v modelech neopakují atributy.
-/// </summary>
 public sealed class IpcBridge
 {
     public static readonly JsonSerializerOptions JsonOptions = new()
@@ -39,7 +35,6 @@ public sealed class IpcBridge
 
         try
         {
-            // Zprávy vznikají i na pracovních vláknech; do okna smí jen vlákno UI.
             _window.Invoke(() => _window.SendWebMessage(json));
         }
         catch (Exception ex)

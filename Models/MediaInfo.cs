@@ -1,21 +1,17 @@
 namespace AnyFormat.Models;
 
-/// <summary>Technické vlastnosti souboru zjištěné přes ffprobe.</summary>
 public sealed class MediaInfo
 {
     public double DurationSeconds { get; init; }
 
-    /// <summary>Čitelná délka, např. 3:42.</summary>
     public string Duration { get; init; } = string.Empty;
 
-    /// <summary>Datový tok v kb/s.</summary>
     public int Bitrate { get; init; }
 
     public int SampleRate { get; init; }
 
     public int Channels { get; init; }
 
-    /// <summary>Např. 16 nebo 24 bitů (jen u bezeztrátového zvuku).</summary>
     public int BitDepth { get; init; }
 
     public string AudioCodec { get; init; } = string.Empty;
@@ -32,11 +28,9 @@ public sealed class MediaInfo
 
     public bool HasCoverArt { get; init; }
 
-    /// <summary>Krátký popis pro sloupec „Vlastnosti“ ve frontě.</summary>
     public string Summary { get; init; } = string.Empty;
 }
 
-/// <summary>Metadata skladby. Prázdné položky se při převodu neberou v potaz.</summary>
 public sealed class MediaTags
 {
     public string Title { get; set; } = string.Empty;

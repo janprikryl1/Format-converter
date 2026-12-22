@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: 'Název tagu/verze (např. v1.0.0)'
+        description: 'Tag/version name (e.g. v1.0.0)'
         required: false
         default: 'v1.0.0'
 
@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   build:
-    name: Sestavení pro ${{ matrix.name }}
+    name: Build for ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -40,37 +40,37 @@ jobs:
             archive_format: zip
 
     steps:
-      - name: Klonování repozitáře
+      - name: Check out repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Nastavení .NET SDK
+      - name: Set up .NET SDK
         uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           dotnet-version: '8.0.x'
 
-      - name: Publikování aplikace (${{ matrix.rid }})
+      - name: Publish app (${{ matrix.rid }})
         run: |
           dotnet publish -c Release -r ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -o ./publish
 
-      - name: Zabalení balíčku pro Windows
+      - name: Package for Windows
         if: matrix.archive_format == 'zip' && runner.os == 'Windows'
         shell: pwsh
         run: |
           Compress-Archive -Path ./publish/* -DestinationPath "AnyFormat-${{ matrix.name }}.zip"
 
-      - name: Zabalení balíčku pro Linux
+      - name: Package for Linux
         if: matrix.archive_format == 'tar.gz' && runner.os == 'Linux'
         run: |
           chmod +x ./publish/AnyFormat
           tar -czvf "AnyFormat-${{ matrix.name }}.tar.gz" -C ./publish .
 
-      - name: Zabalení balíčku pro macOS
+      - name: Package for macOS
         if: matrix.archive_format == 'zip' && runner.os == 'macOS'
         run: |
           chmod +x ./publish/AnyFormat
           cd ./publish && zip -r "../AnyFormat-${{ matrix.name }}.zip" .
 
-      - name: Uložení artefaktu
+      - name: Upload artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: package-${{ matrix.name }}
@@ -78,23 +78,21 @@ jobs:
           retention-days: 1
 
   create-release:
-    name: Vytvoření GitHub Release
+    name: Create GitHub Release
     needs: build
     runs-on: ubuntu-latest
-    # Zápis do repozitáře potřebuje jen vytvoření release, ne sestavení.
     permissions:
       contents: write
     steps:
-      - name: Stažení všech sestavených balíčků
+      - name: Download all built packages
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           path: ./release-assets
           pattern: package-*
           merge-multiple: true
 
-      - name: Určení názvu tagu
+      - name: Determine tag name
         id: get_tag
-        # Vstup z formuláře jde přes proměnnou prostředí, ne přímo do skriptu (script injection).
         env:
           EVENT_NAME: ${{ github.event_name }}
           INPUT_TAG: ${{ github.event.inputs.tag_name }}
@@ -105,12 +103,12 @@ jobs:
             tag="${GITHUB_REF#refs/tags/}"
           fi
           if ! printf '%s' "$tag" | grep -Eq '^v[0-9A-Za-z._-]+$'; then
-            echo "Neplatný název tagu: $tag" >&2
+            echo "Invalid tag name: $tag" >&2
             exit 1
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
-      - name: Publikovat GitHub Release
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           tag_name: ${{ steps.get_tag.outputs.tag }}

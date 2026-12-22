@@ -2,7 +2,6 @@ using AnyFormat.Models;
 
 namespace AnyFormat.Services;
 
-/// <summary>Jediné místo, kde se rozhoduje, co je video, audio a obrázek.</summary>
 public static class MediaFormats
 {
     private static readonly HashSet<string> Video = new(StringComparer.OrdinalIgnoreCase)
@@ -38,10 +37,6 @@ public static class MediaFormats
         return MediaKind.Other;
     }
 
-    /// <summary>
-    /// Ověří, že požadovaný převod má smysl. Vrací <c>null</c>, když je v pořádku,
-    /// jinak text chyby pro uživatele.
-    /// </summary>
     public static string? Validate(MediaKind source, string targetFormat)
     {
         var target = Normalize(targetFormat);
@@ -54,11 +49,9 @@ public static class MediaFormats
 
         return (source, targetKind) switch
         {
-            // Z obrázku lze udělat jen obrázek (včetně GIF).
             (MediaKind.Image, MediaKind.Audio) => "Obrázek neobsahuje žádný zvuk.",
             (MediaKind.Image, MediaKind.Video) => "Z jednoho obrázku nelze vytvořit video.",
 
-            // Zvuk neobsahuje obraz.
             (MediaKind.Audio, MediaKind.Image) => "Zvukový soubor neobsahuje obraz.",
             (MediaKind.Audio, MediaKind.Video) => "Ze zvuku nelze vytvořit video.",
 

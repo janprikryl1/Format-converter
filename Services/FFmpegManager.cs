@@ -6,16 +6,8 @@ using AnyFormat.Models;
 
 namespace AnyFormat.Services;
 
-/// <summary>
-/// Hledá, ověřuje a případně automaticky stahuje FFmpeg.
-/// Stahování je „single-flight“: ať o engine požádá kdokoli, běží vždy
-/// nejvýš jedno stahování a ostatní čekají na stejný úkol.
-/// </summary>
 public sealed class FFmpegManager
 {
-    // Pevná verze s ověřeným otiskem: stažená binárka se spouští, takže se nesmí
-    // spolehnout jen na HTTPS. Při povýšení verze je nutné změnit obě konstanty
-    // (otisk viz <URL>.sha256 na gyan.dev).
     private const string WindowsPackageUrl =
         "https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.0.2-essentials_build.zip";
 
@@ -28,14 +20,11 @@ public sealed class FFmpegManager
 
     private readonly object _gate = new();
 
-    // Do složky aplikace (např. Program Files) běžný uživatel zapisovat nemůže,
-    // proto se engine stahuje do profilu uživatele.
     private readonly string _toolsDirectory = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create),
         "AnyFormat",
         "tools");
 
-    // Přenosná varianta může mít engine přibalený přímo vedle aplikace.
     private readonly string _portableToolsDirectory =
         Path.Combine(AppContext.BaseDirectory, "tools");
 
@@ -43,7 +32,6 @@ public sealed class FFmpegManager
     private string? _customPath;
     private Task<FFmpegStatus>? _preparation;
 
-    /// <summary>Hlásí průběh automatického stahování. Odebírá jej IPC vrstva.</summary>
     public event Action<FFmpegPreparation>? PreparationChanged;
 
     public string ToolsDirectory => _toolsDirectory;
@@ -70,10 +58,6 @@ public sealed class FFmpegManager
         }
     }
 
-    /// <summary>
-    /// Vrací stav enginu. Výsledek se cachuje, protože zjišťování verze
-    /// spouští externí proces – bez cache by se dělo při každém souboru.
-    /// </summary>
     public FFmpegStatus GetStatus(bool refresh = false)
     {
         lock (_gate)
@@ -93,7 +77,6 @@ public sealed class FFmpegManager
         }
     }
 
-    /// <summary>Cesta (nebo jen název) ke spuštění ffmpeg. Vyhazuje, pokud engine chybí.</summary>
     public string ResolveFFmpeg()
     {
         var status = GetStatus();
@@ -106,10 +89,6 @@ public sealed class FFmpegManager
         return status.Path;
     }
 
-    /// <summary>
-    /// Cesta k ffprobe – hledá se vedle ffmpeg. Vrací <c>null</c>, pokud chybí;
-    /// aplikace pak jen nezobrazí podrobné vlastnosti souborů.
-    /// </summary>
     public string? ResolveFFprobe()
     {
         var status = GetStatus();
@@ -134,9 +113,6 @@ public sealed class FFmpegManager
         return status.Source == FFmpegSource.SystemPath ? FindOnPath(probeName) : null;
     }
 
-    /// <summary>
-    /// Zajistí dostupnost enginu. Pokud chybí, spustí (nebo připojí se k již běžícímu) stahování.
-    /// </summary>
     public Task<FFmpegStatus> EnsureAvailableAsync(CancellationToken cancellationToken = default)
     {
         var status = GetStatus();
@@ -159,7 +135,6 @@ public sealed class FFmpegManager
 
     private async Task<FFmpegStatus> RunPreparationAsync(CancellationToken cancellationToken)
     {
-        // Uvolní zámek volajícího dřív, než se rozběhne stahování.
         await Task.Yield();
 
         try
@@ -216,8 +191,6 @@ public sealed class FFmpegManager
             }
         }
 
-        // Plnou cestu dohledáme sami: Windows by jinak hledal binárku nejdřív
-        // v pracovním adresáři, kam ji může podstrčit kdokoli (binary planting).
         var system = FindOnPath(PlatformInfo.ExecutableName("ffmpeg"));
         var systemVersion = system is null ? null : ReadVersion(system);
         if (system is not null && systemVersion is not null)
@@ -234,7 +207,6 @@ public sealed class FFmpegManager
         return new FFmpegStatus();
     }
 
-    /// <summary>Najde spustitelný soubor v adresářích proměnné PATH. Relativní položky přeskakuje.</summary>
     private static string? FindOnPath(string executableName)
     {
         var path = Environment.GetEnvironmentVariable("PATH");
@@ -252,14 +224,12 @@ public sealed class FFmpegManager
             }
             catch (Exception)
             {
-                // Neplatná položka PATH – přeskočíme ji.
             }
         }
 
         return null;
     }
 
-    /// <summary>Spustí <c>ffmpeg -version</c> a vytáhne číslo verze. <c>null</c> = nespustitelné.</summary>
     private static string? ReadVersion(string executable)
     {
         try
@@ -281,7 +251,6 @@ public sealed class FFmpegManager
 
             if (!process.Start()) return null;
 
-            // Výstup je nutné přečíst celý, jinak se proces může zablokovat na plné roury.
             var stdout = process.StandardOutput.ReadToEndAsync();
             var stderr = process.StandardError.ReadToEndAsync();
 
@@ -307,7 +276,6 @@ public sealed class FFmpegManager
             var parts = firstLine.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             var version = parts.Length >= 3 ? parts[2] : firstLine;
 
-            // Z dlouhého názvu buildu ponecháme jen číslo verze.
             var dash = version.IndexOf('-');
             return dash > 0 ? version[..dash] : version;
         }
@@ -325,7 +293,6 @@ public sealed class FFmpegManager
         }
         catch
         {
-            // Proces už mezitím skončil.
         }
     }
 
@@ -383,7 +350,6 @@ public sealed class FFmpegManager
                     var receivedMb = received / (1024.0 * 1024.0);
                     if (totalBytes > 0)
                     {
-                        // 0–90 % patří stahování, zbytek rozbalení.
                         var percent = (int)(received / (double)totalBytes * 90);
                         var totalMb = totalBytes / (1024.0 * 1024.0);
                         Report(percent, $"Stahuji FFmpeg – {receivedMb:0.#} MB z {totalMb:0.#} MB");
@@ -411,7 +377,6 @@ public sealed class FFmpegManager
             }
             catch
             {
-                // Dočasný soubor uklidí systém.
             }
         }
     }
@@ -445,7 +410,6 @@ public sealed class FFmpegManager
 
             if (match is null || extracted.Contains(match)) continue;
 
-            // Rozbalení přes dočasný soubor: přerušené rozbalení nezanechá poloviční binárku.
             var destination = Path.Combine(_toolsDirectory, match);
             var temporary = destination + ".tmp";
             entry.ExtractToFile(temporary, overwrite: true);
@@ -461,7 +425,6 @@ public sealed class FFmpegManager
 
     private FFmpegStatus WithPreparingFlag(FFmpegStatus status)
     {
-        // Hotový engine už se nepřipravuje, i kdyby úloha ještě doběhla.
         var preparing = !status.IsAvailable && _preparation is { IsCompleted: false };
         if (preparing == status.IsPreparing) return status;
 

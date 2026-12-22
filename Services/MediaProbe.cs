@@ -5,10 +5,6 @@ using AnyFormat.Models;
 
 namespace AnyFormat.Services;
 
-/// <summary>
-/// Čte technické vlastnosti a tagy souborů pomocí ffprobe.
-/// Pokud ffprobe není k dispozici, aplikace funguje dál – jen bez podrobností.
-/// </summary>
 public sealed class MediaProbe
 {
     private readonly FFmpegManager _ffmpeg;
@@ -83,7 +79,6 @@ public sealed class MediaProbe
                 }
                 catch
                 {
-                    // Proces už skončil.
                 }
 
                 return null;
@@ -115,7 +110,6 @@ public sealed class MediaProbe
                 }
                 else if (type == "video")
                 {
-                    // Vložený obal albumu je v kontejneru veden jako obrázkový videostream.
                     var isCover = stream.TryGetProperty("disposition", out var disposition) &&
                                   GetInt(disposition, "attached_pic") == 1;
 
@@ -228,7 +222,6 @@ public sealed class MediaProbe
     {
         var tags = new MediaTags();
 
-        // Tagy bývají na kontejneru (MP4, MP3) i na streamu (často u FLAC/OGG).
         if (format.ValueKind == JsonValueKind.Object &&
             format.TryGetProperty("tags", out var formatTags))
         {

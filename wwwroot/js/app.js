@@ -1,5 +1,3 @@
-/* Propojení rozhraní: příkazy, klávesy, dialogy a zprávy z backendu. */
-
 window.AF = window.AF || {};
 
 (function (AF) {
@@ -56,8 +54,6 @@ window.AF = window.AF || {};
         };
     }
 
-    /* ---------- Vzhled ---------- */
-
     function applyStoredTheme() {
         var stored = null;
         try {
@@ -77,7 +73,6 @@ window.AF = window.AF || {};
             try {
                 localStorage.setItem(THEME_KEY, theme);
             } catch (error) {
-                /* V režimu bez úložiště zůstane volba jen pro toto spuštění. */
             }
         }
 
@@ -88,8 +83,6 @@ window.AF = window.AF || {};
             ? '<path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5 5.8 5.8 0 1 0 13.5 9.6z"/>'
             : '<circle cx="8" cy="8" r="3.25"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/>';
     }
-
-    /* ---------- Příkazy ---------- */
 
     var commands = {
         'add-files': function () { AF.ipc.send('pick_files'); },
@@ -165,7 +158,6 @@ window.AF = window.AF || {};
             }
         });
 
-        // Okno aplikace se nepřibližuje jako webová stránka.
         document.addEventListener('wheel', function (event) {
             if (event.ctrlKey) event.preventDefault();
         }, { passive: false });
@@ -218,13 +210,10 @@ window.AF = window.AF || {};
                 return;
             }
 
-            // Systémový WebView nepředává skutečné cesty, proto nabídneme dialog.
             toast('Přetažení v tomto okně nepředá cestu k souboru – otevírám výběr souborů.');
             AF.ipc.send('pick_files');
         });
     }
-
-    /* ---------- Zprávy z backendu ---------- */
 
     function registerIpcHandlers() {
         AF.ipc.on('app_info', function (data) {
@@ -291,7 +280,6 @@ window.AF = window.AF || {};
         AF.ipc.on('file_progress', function (update) {
             if (!update) return;
 
-            // Opožděné hlášení průběhu nesmí vrátit hotovou položku zpět do stavu „převádí se“.
             var current = AF.queue.get(update.fileId);
             if (!current || AF.queue.isFinished(current)) return;
 
@@ -370,8 +358,6 @@ window.AF = window.AF || {};
         dom.engineLabel.textContent = label;
     }
 
-    /* ---------- Stavový řádek a aktivní prvky ---------- */
-
     function refreshChrome() {
         var items = AF.queue.all();
         var selected = AF.queue.selected();
@@ -445,8 +431,6 @@ window.AF = window.AF || {};
         AF.queue.render();
     }
 
-    /* ---------- Převod ---------- */
-
     function startConversion() {
         if (isConverting) return;
 
@@ -483,8 +467,6 @@ window.AF = window.AF || {};
             settings: AF.inspector.settings()
         });
     }
-
-    /* ---------- Dialogy ---------- */
 
     var TAG_FIELDS = ['title', 'artist', 'albumartist', 'album', 'track', 'disc', 'year', 'genre', 'composer', 'comment'];
 
@@ -631,8 +613,6 @@ window.AF = window.AF || {};
 
         dom.dialogs.details.showModal();
     }
-
-    /* ---------- Krátká oznámení ---------- */
 
     var toastTimer = null;
 

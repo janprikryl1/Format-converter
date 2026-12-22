@@ -1,5 +1,3 @@
-/* Rozvržení okna: panel nástrojů, inspektor, seznam souborů, stavový řádek. */
-
 * {
     box-sizing: border-box;
 }
@@ -19,7 +17,6 @@ body {
     font-family: var(--font-ui);
     font-size: var(--font-size);
     line-height: 1.45;
-    /* Aplikace, ne webová stránka: text se nevybírá a nic se nepřetahuje. */
     user-select: none;
     -webkit-user-select: none;
     -webkit-font-smoothing: antialiased;
@@ -54,8 +51,6 @@ button {
     clip-path: inset(50%);
     overflow: hidden;
 }
-
-/* ---------- Panel nástrojů ---------- */
 
 .toolbar {
     display: flex;
@@ -102,8 +97,6 @@ html[data-os="macos"] .toolbar__title {
     display: none;
 }
 
-/* Stav enginu – nenápadný, ale kdykoli po ruce. */
-
 .engine {
     display: flex;
     align-items: center;
@@ -147,15 +140,11 @@ html[data-os="macos"] .toolbar__title {
     50% { opacity: 0.35; }
 }
 
-/* ---------- Pracovní plocha ---------- */
-
 .workspace {
     display: grid;
     grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
     min-height: 0;
 }
-
-/* ---------- Inspektor ---------- */
 
 .inspector {
     display: flex;
@@ -239,8 +228,6 @@ html[data-os="macos"] .toolbar__title {
     flex: none;
 }
 
-/* Seznam cílových formátů – nativní listbox. */
-
 .formats {
     display: flex;
     flex-direction: column;
@@ -315,8 +302,6 @@ html[data-os="macos"] .toolbar__title {
     text-align: left;
 }
 
-/* ---------- Seznam souborů ---------- */
-
 .queue {
     display: flex;
     flex-direction: column;
@@ -371,7 +356,6 @@ html[data-os="macos"] .toolbar__title {
     cursor: default;
 }
 
-/* :where() drží nízkou specificitu, aby pruhování nepřebilo výběr řádku. */
 :where(html[data-os="macos"], html[data-os="linux"]) .row:nth-child(even) {
     background: color-mix(in srgb, var(--surface) 96%, var(--text) 3%);
 }
@@ -502,8 +486,6 @@ html[data-os="macos"] .toolbar__title {
     color: var(--text-secondary);
 }
 
-/* Prázdná fronta a přetažení souborů. */
-
 .empty {
     display: flex;
     flex-direction: column;
@@ -549,8 +531,6 @@ html[data-os="macos"] .toolbar__title {
     outline-offset: -2px;
     background: var(--accent-soft);
 }
-
-/* ---------- Stavový řádek ---------- */
 
 .statusbar {
     display: flex;
@@ -696,8 +676,6 @@ html[data-os="windows"] .dialog__grid > label {
     white-space: nowrap;
     max-width: 320px;
 }
-
-/* ---------- Oznámení ---------- */
 
 .toast {
     position: fixed;

@@ -1,5 +1,3 @@
-/* Spojení s C# backendem. Jediné místo, které zná most Photina. */
-
 window.AF = window.AF || {};
 
 (function (AF) {
@@ -24,7 +22,6 @@ window.AF = window.AF || {};
             return;
         }
 
-        // Při otevření v běžném prohlížeči (vývoj) jen zaznamenáme, co by se poslalo.
         queue.push(payload);
         console.info('[ipc] backend není dostupný:', payload);
     }

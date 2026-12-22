@@ -1,5 +1,3 @@
-/* Levý panel: volba formátu, kvalita, zpracování zvuku, výstup a výkon. */
-
 window.AF = window.AF || {};
 
 (function (AF) {
@@ -35,7 +33,6 @@ window.AF = window.AF || {};
             if (option) selectFormat(option.dataset.format);
         });
 
-        // Každá změna v panelu může ovlivnit, které volby mají smysl zobrazit.
         document.querySelector('.inspector').addEventListener('change', updateVisibility);
         dom.naming.addEventListener('change', function () {
             if (dom.naming.value === 'custom') dom.namingCustom.focus();
@@ -110,7 +107,6 @@ window.AF = window.AF || {};
         notify();
     }
 
-    /** Zobrazí jen volby, které pro zvolený formát mají smysl. */
     function updateVisibility() {
         var format = state.format;
         var isAudio = AF.catalog.categoryOf(format) === 'audio';

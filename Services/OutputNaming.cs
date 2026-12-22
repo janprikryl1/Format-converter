@@ -3,11 +3,6 @@ using AnyFormat.Models;
 
 namespace AnyFormat.Services;
 
-/// <summary>
-/// Určuje, kam se výsledek uloží. Podporuje schéma pojmenování se zástupnými
-/// značkami (<c>[artist]</c>, <c>[album]</c>, <c>[track]</c>, …), takže z neuspořádané
-/// hromady souborů může vzniknout rovnou utříděná hudební knihovna.
-/// </summary>
 public static class OutputNaming
 {
     public static readonly string[] AvailableTokens =
@@ -39,7 +34,6 @@ public static class OutputNaming
         var directory = Path.GetDirectoryName(candidate)!;
         Directory.CreateDirectory(directory);
 
-        // Nikdy nepřepsat zdrojový soubor – i kdyby to uživatel povolil.
         var sameAsSource = string.Equals(candidate, Path.GetFullPath(inputPath), StringComparison.OrdinalIgnoreCase);
 
         if (sameAsSource)
@@ -47,8 +41,6 @@ public static class OutputNaming
             candidate = Path.Combine(directory, $"{Path.GetFileNameWithoutExtension(candidate)} (převedeno).{format}");
         }
 
-        // Přepis je povolen jen vůči souborům z dřívějška – dva soubory téže dávky
-        // nesmí skončit ve stejném výstupu, jinak by si ho souběžně přepisovaly.
         var overwrite = settings.OverwriteExisting && !sameAsSource;
         return reservations.Reserve(candidate, overwrite);
     }
@@ -59,7 +51,6 @@ public static class OutputNaming
 
         var builder = new StringBuilder(scheme.Trim());
 
-        // Hodnoty tagů nesmí přidat další úroveň složek (např. „AC/DC“).
         Replace(builder, "[artist]", tags?.Artist, "Neznámý interpret");
         Replace(builder, "[albumartist]", FirstNonEmpty(tags?.AlbumArtist, tags?.Artist), "Neznámý interpret");
         Replace(builder, "[album]", tags?.Album, "Neznámé album");
@@ -92,7 +83,6 @@ public static class OutputNaming
     private static string? FirstNonEmpty(params string?[] values) =>
         values.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value));
 
-    /// <summary>Z „7/12“ udělá „07“ – tedy podobu, kterou očekávají hudební přehrávače.</summary>
     private static string NormalizeTrack(string? track)
     {
         if (string.IsNullOrWhiteSpace(track)) return string.Empty;
@@ -113,22 +103,15 @@ public static class OutputNaming
             builder.Append(Array.IndexOf(invalid, character) >= 0 ? '_' : character);
         }
 
-        // Windows neumí názvy končící tečkou nebo mezerou.
         return builder.ToString().TrimEnd('.', ' ');
     }
 }
 
-/// <summary>
-/// Výstupní cesty rozdělené v rámci jedné dávky. Soubory se převádějí souběžně,
-/// takže název nestačí porovnat s diskem – dvě vlákna by jinak dostala stejnou
-/// cestu a přepsala si výsledky. Platí jen po dobu dávky, takže nic nehromadí.
-/// </summary>
 public sealed class OutputReservations
 {
     private readonly object _gate = new();
     private readonly HashSet<string> _reserved = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <param name="overwrite">Smí se přepsat soubor, který na disku existoval už před dávkou.</param>
     public string Reserve(string path, bool overwrite)
     {
         lock (_gate)
@@ -139,7 +122,6 @@ public sealed class OutputReservations
         }
     }
 
-    /// <summary>Uvolní název, pokud převod skončil neúspěchem a výstup nevznikl.</summary>
     public void Release(string path)
     {
         lock (_gate)

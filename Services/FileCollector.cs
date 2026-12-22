@@ -2,10 +2,6 @@ using AnyFormat.Models;
 
 namespace AnyFormat.Services;
 
-/// <summary>
-/// Dělá z cest na disku položky fronty. Zvládne i vnořené složky, takže lze
-/// přidat celou hudební knihovnu jedním výběrem.
-/// </summary>
 public sealed class FileCollector
 {
     private const int MaxFiles = 5000;
@@ -44,7 +40,6 @@ public sealed class FileCollector
         return result;
     }
 
-    /// <summary>Doplní technické vlastnosti a tagy. Běží mimo hlavní vlákno, aby UI neztuhlo.</summary>
     public async Task EnrichAsync(
         IEnumerable<FileDescriptor> files,
         Action<FileDescriptor> onEnriched,

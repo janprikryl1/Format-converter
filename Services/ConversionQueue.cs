@@ -4,13 +4,8 @@ using AnyFormat.Models;
 
 namespace AnyFormat.Services;
 
-/// <summary>Co se stalo s jednou položkou dávky.</summary>
 public sealed record QueueOutcome(ConversionJob Job, string? OutputPath, string? Error, bool Cancelled);
 
-/// <summary>
-/// Zpracuje celou dávku. Souborů se převádí víc současně – FFmpeg sám jedno
-/// vlákno plně nevytíží, takže vícejádrový režim zkracuje čas dávky násobně.
-/// </summary>
 public sealed class ConversionQueue
 {
     private readonly ConversionService _conversion;
@@ -30,7 +25,6 @@ public sealed class ConversionQueue
     {
         if (requested > 0) return Math.Min(requested, 16);
 
-        // Jedno jádro ponecháváme systému, ať zůstane aplikace plynulá.
         return Math.Clamp(Environment.ProcessorCount - 1, 1, 8);
     }
 

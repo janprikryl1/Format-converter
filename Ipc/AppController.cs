@@ -8,10 +8,6 @@ using Photino.NET;
 
 namespace AnyFormat.Ipc;
 
-/// <summary>
-/// Obsluha všech akcí přicházejících z UI. Jedno místo, kde se potkává
-/// webové rozhraní se službami aplikace.
-/// </summary>
 public sealed class AppController
 {
     private static readonly (string Name, string[] Extensions)[] MediaFilters =
@@ -33,11 +29,8 @@ public sealed class AppController
 
     private CancellationTokenSource? _enrichment;
 
-    // Dávka je „aktivní“ už od přijetí požadavku, i když se ještě čeká na FFmpeg –
-    // jinak by druhý požadavek prošel kontrolou a spustil převod podruhé.
     private CancellationTokenSource? _conversion;
 
-    // UI smí otevírat jen soubory, které aplikace sama vytvořila.
     private readonly ConcurrentDictionary<string, byte> _producedOutputs = new(StringComparer.OrdinalIgnoreCase);
 
     public AppController(PhotinoWindow window)
@@ -149,7 +142,6 @@ public sealed class AppController
             Ffmpeg = status
         });
 
-        // Chybí-li engine, připravíme jej hned na pozadí – uživatel mezitím pracuje dál.
         if (!status.IsAvailable)
         {
             _ = PrepareFFmpegAsync();
@@ -217,7 +209,6 @@ public sealed class AppController
 
         _bridge.Send("files_added", files);
 
-        // Vlastnosti a tagy se dočítají postupně, aby přidání velké složky bylo okamžité.
         _enrichment?.Cancel();
         _enrichment?.Dispose();
         _enrichment = new CancellationTokenSource();
@@ -249,7 +240,6 @@ public sealed class AppController
             return;
         }
 
-        // Obsluha zpráv běží na vlákně UI, takže kontrola a nastavení jsou atomické.
         if (_conversion is not null || _queue.IsRunning)
         {
             _bridge.SendError("conversion_rejected", "Převod už běží.");
@@ -289,8 +279,6 @@ public sealed class AppController
             var workers = ConversionQueue.ResolveWorkerCount(settings.Parallelism);
             _bridge.Send("conversion_started", new { total = jobs.Count, workers });
 
-            // Synchronní hlášení zachová pořadí zpráv – Progress<T> by je bez
-            // SynchronizationContext rozeslal přes thread pool v libovolném pořadí.
             var progress = new SynchronousProgress<ConversionProgress>(update => _bridge.Send("file_progress", update));
 
             var summary = await _queue.RunAsync(
@@ -319,7 +307,6 @@ public sealed class AppController
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
         {
-            // Zrušeno ještě během čekání na engine – nic se nepřevedlo.
             foreach (var job in jobs)
             {
                 _bridge.Send("file_cancelled", new { fileId = job.Id });
@@ -333,8 +320,6 @@ public sealed class AppController
         }
         finally
         {
-            // CTS bez časovače není třeba uvolňovat; Dispose by jen riskoval
-            // ObjectDisposedException při souběžném kliknutí na „Zrušit“.
             Interlocked.CompareExchange(ref _conversion, null, cancellation);
         }
     }
@@ -377,7 +362,6 @@ public sealed class AppController
     }
 }
 
-/// <summary>IProgress, který hlášení doručí hned na volajícím vlákně a ve stejném pořadí.</summary>
 internal sealed class SynchronousProgress<T> : IProgress<T>
 {
     private readonly Action<T> _handler;

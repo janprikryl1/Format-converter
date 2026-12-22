@@ -1,5 +1,3 @@
-/* Fronta souborů: datový model, vykreslení seznamu a výběr řádků. */
-
 window.AF = window.AF || {};
 
 (function (AF) {
@@ -19,7 +17,6 @@ window.AF = window.AF || {};
     var rowsById = new Map();
     var listeners = [];
 
-    // Během převodu se nesmí odebírat položky, které backend právě zpracovává.
     var locked = false;
 
     var elements = {};
@@ -95,7 +92,6 @@ window.AF = window.AF || {};
         return added;
     }
 
-    /** Výchozí cíl: zvolený formát, pokud jej daný druh souboru umí, jinak první vhodný. */
     function resolveTarget(kind, preferred) {
         var allowed = AF.catalog.targetsFor(kind);
         var match = allowed.some(function (format) {
@@ -176,7 +172,6 @@ window.AF = window.AF || {};
             renderInfoCells(row, item);
         }
 
-        // Během převodu už cílový formát měnit nelze – dávka je odeslána.
         var target = row.querySelector('[data-role="target"]');
         if (target) {
             target.disabled = item.status === 'converting' || item.status === 'completed';
@@ -200,8 +195,6 @@ window.AF = window.AF || {};
 
         render();
     }
-
-    /* ---------- Vykreslení ---------- */
 
     function render() {
         var fragment = document.createDocumentFragment();
@@ -352,8 +345,6 @@ window.AF = window.AF || {};
         button.innerHTML = '<svg class="icon icon--sm" viewBox="0 0 16 16">' + path + '</svg>';
         return button;
     }
-
-    /* ---------- Výběr ---------- */
 
     var lastClickedId = null;
 

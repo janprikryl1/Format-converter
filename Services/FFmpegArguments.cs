@@ -3,7 +3,6 @@ using AnyFormat.Models;
 
 namespace AnyFormat.Services;
 
-/// <summary>Vše, co je potřeba k sestavení jednoho převodu.</summary>
 public sealed record ConversionContext(
     string InputPath,
     string OutputPath,
@@ -13,10 +12,6 @@ public sealed record ConversionContext(
     MediaTags? Tags,
     ConversionSettings Settings);
 
-/// <summary>
-/// Staví argumenty pro FFmpeg jako seznam položek – ne jako jeden řetězec.
-/// Díky tomu projdou v pořádku i cesty s mezerami, uvozovkami a diakritikou.
-/// </summary>
 public static class FFmpegArguments
 {
     public static List<string> Build(ConversionContext context)
@@ -28,7 +23,6 @@ public static class FFmpegArguments
             "-hide_banner",
             "-nostdin",
             "-nostats",
-            // Strojově čitelný průběh na standardní výstup.
             "-progress", "pipe:1",
             "-y",
             "-i", context.InputPath
@@ -61,7 +55,6 @@ public static class FFmpegArguments
     {
         var quality = Math.Clamp(context.Settings.ImageQuality, 1, 100);
 
-        // Z videa bere jeden snímek, jinak by FFmpeg zapisoval celou sekvenci do jednoho souboru.
         if (context.SourceKind == MediaKind.Video)
         {
             args.Add("-frames:v");
@@ -75,7 +68,6 @@ public static class FFmpegArguments
         {
             case "jpg":
             case "jpeg":
-                // FFmpeg stupnice je 1 (nejlepší) až 31 (nejhorší).
                 var qscale = Math.Clamp((int)Math.Round((100 - quality) / 3.3) + 1, 1, 31);
                 args.Add("-q:v");
                 args.Add(qscale.ToString(CultureInfo.InvariantCulture));
@@ -99,7 +91,6 @@ public static class FFmpegArguments
             case "png":
                 args.Add("-c:v");
                 args.Add("png");
-                // Nižší kvalita = vyšší úroveň komprese (PNG zůstává bezeztrátový).
                 args.Add("-compression_level");
                 args.Add(Math.Clamp((100 - quality) / 10, 0, 9).ToString(CultureInfo.InvariantCulture));
                 break;
@@ -150,7 +141,6 @@ public static class FFmpegArguments
                 }
                 else
                 {
-                    // LAME VBR: 0 = nejlepší, 9 = nejmenší.
                     args.Add("-q:a");
                     args.Add(Math.Clamp(codec.VbrQuality, 0, 9).ToString(CultureInfo.InvariantCulture));
                 }
@@ -188,7 +178,6 @@ public static class FFmpegArguments
                 }
                 else
                 {
-                    // Vorbis stupnice je obrácená: 10 = nejlepší.
                     args.Add("-q:a");
                     args.Add((10 - Math.Clamp(codec.VbrQuality, 0, 9)).ToString(CultureInfo.InvariantCulture));
                 }
@@ -231,7 +220,6 @@ public static class FFmpegArguments
                 break;
 
             case "avi":
-                // Starý kontejner – MPEG-4 Part 2 řídí kvalitu přes -q:v, ne přes CRF.
                 args.Add("-c:v");
                 args.Add("mpeg4");
                 args.Add("-q:v");
@@ -248,7 +236,6 @@ public static class FFmpegArguments
                 args.Add(settings.QualityPreset switch { "high" => "18", "low" => "28", _ => "23" });
                 args.Add("-preset");
                 args.Add("medium");
-                // Zajišťuje přehratelnost na televizích a v prohlížečích.
                 args.Add("-pix_fmt");
                 args.Add("yuv420p");
                 args.Add("-c:a");
@@ -277,7 +264,6 @@ public static class FFmpegArguments
     {
         if (context.SourceKind == MediaKind.Image)
         {
-            // Statický obrázek do GIFu – stačí jeden snímek.
             args.Add("-update");
             args.Add("1");
             return;
@@ -291,7 +277,6 @@ public static class FFmpegArguments
             _ => 640
         };
 
-        // Dvouprůchodová paleta: výrazně lepší obraz než výchozí 256 barev „na slepo“.
         args.Add("-filter_complex");
         args.Add($"fps=15,scale={width}:-1:flags=lanczos,split[a][b];" +
                  "[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5");
@@ -299,7 +284,6 @@ public static class FFmpegArguments
         args.Add("0");
     }
 
-    /// <summary>DSP řetězec: vyrovnání hlasitosti, vzorkovací frekvence, kanály.</summary>
     private static void AppendAudioProcessing(List<string> args, ConversionContext context, bool allowSampleFormat)
     {
         var dsp = context.Settings.Dsp;
@@ -378,7 +362,6 @@ public static class FFmpegArguments
         args.Add(bitrate);
     }
 
-    /// <summary>Přibližný přepočet VBR kvality na datový tok pro kodeky bez VBR stupnice.</summary>
     private static string VbrToBitrate(int vbrQuality) => Math.Clamp(vbrQuality, 0, 9) switch
     {
         0 or 1 => "256k",
@@ -392,7 +375,6 @@ public static class FFmpegArguments
 
     private static string? ScaleFilter(string resolution) => resolution switch
     {
-        // -2 drží poměr stran a zároveň sudou výšku, kterou kodeky vyžadují.
         "1080p" => "scale=-2:1080",
         "720p" => "scale=-2:720",
         "480p" => "scale=-2:480",

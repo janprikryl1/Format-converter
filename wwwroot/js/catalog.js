@@ -1,5 +1,3 @@
-/* Seznam podporovaných formátů a pomocné funkce pro zobrazení. */
-
 window.AF = window.AF || {};
 
 (function (AF) {
@@ -41,7 +39,6 @@ window.AF = window.AF || {};
         other: '<path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/>'
     };
 
-    /** Formáty, do kterých lze daný druh souboru převést. */
     function targetsFor(kind) {
         if (kind === 'audio') return FORMATS.audio;
         if (kind === 'image') return FORMATS.image;
